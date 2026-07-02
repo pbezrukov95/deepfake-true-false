@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Верю не верю - ИИ или реальность?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .welcome-screen, .question-screen, .result-screen {
+            display: none;
+        }
+
+        .welcome-screen.active, .question-screen.active, .result-screen.active {
+            display: block;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .start-btn, .next-btn, .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            display: block;
+            margin: 30px auto;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .start-btn:hover, .next-btn:hover, .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s;
+        }
+
+        .question-number {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .image-container {
+            width: 100%;
+            max-height: 500px;
+            overflow: hidden;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .answer-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            flex: 1;
+            max-width: 200px;
+            padding: 20px;
+            font-size: 1.3em;
+            border: 3px solid #ddd;
+            background: white;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .answer-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .answer-btn.yes {
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .answer-btn.yes:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .answer-btn.no {
+            border-color: #27ae60;
+            color: #27ae60;
+        }
+
+        .answer-btn.no:hover {
+            background: #27ae60;
+            color: white;
+        }
+
+        .feedback {
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            border: 2px solid #27ae60;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            border: 2px solid #e74c3c;
+            color: #721c24;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback h3 {
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .feedback p {
+            line-height: 1.6;
+        }
+
+        .result-screen h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .result-percentage {
+            text-align: center;
+            font-size: 4em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .result-percentage.excellent {
+            color: #27ae60;
+        }
+
+        .result-percentage.good {
+            color: #f39c12;
+        }
+
+        .result-percentage.poor {
+            color: #e74c3c;
+        }
+
+        .result-message {
+            text-align: center;
+            font-size: 1.3em;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            min-width: 150px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .answer-buttons {
+                flex-direction: column;
+            }
+
+            .answer-btn {
+                max-width: 100%;
+            }
+
+            .result-percentage {
+                font-size: 3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Экран приветствия -->
+        <div class="welcome-screen active">
+            <h1> Верю не верю</h1>
+            <p class="subtitle">Сможете ли вы отличить фото, созданное ИИ, от настоящего?</p>
+            <p style="text-align: center; color: #666; margin-bottom: 30px; line-height: 1.6;">
+                Вам будет показано 5 фотографий. Ваша задача - определить, создано ли каждое фото с помощью искусственного интеллекта.<br><br>
+                Отвечайте "Да" или "Нет" и узнайте, насколько хорошо вы разбираетесь в современных технологиях!
+            </p>
+            <button class="start-btn" onclick="startGame()">Начать игру</button>
+        </div>
+
+        <!-- Экран вопроса -->
+        <div class="question-screen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="question-number" id="questionNumber">Вопрос 1 из 5</div>
+
+            <div class="image-container">
+                <img id="questionImage" src="" alt="Фото для анализа">
+            </div>
+
+            <div class="answer-buttons">
+                <button class="answer-btn yes" onclick="answerQuestion(true)">Да, это ИИ</button>
+                <button class="answer-btn no" onclick="answerQuestion(false)">Нет, это реальное фото</button>
+            </div>
+
+            <div class="feedback" id="feedback">
+                <h3 id="feedbackTitle"></h3>
+                <p id="feedbackText"></p>
+            </div>
+
+            <button class="next-btn" id="nextBtn" style="display: none;" onclick="nextQuestion()">Следующий вопрос</button>
+        </div>
+
+        <!-- Экран результатов -->
+        <div class="result-screen">
+            <h2>🎯 Результаты</h2>
+            <div class="result-percentage" id="resultPercentage">0%</div>
+            <p class="result-message" id="resultMessage"></p>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="correctCount">0</div>
+                    <div class="stat-label">Правильных ответов</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalCount">5</div>
+                    <div class="stat-label">Всего вопросов</div>
+                </div>
+            </div>
+
+            <button class="restart-btn" onclick="restartGame()">Играть снова</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                image: "https://image.qwenlm.ai/public_source/079be1aa-ce40-4307-bebc-a29e38974c1e/1a9164233-8297-43dc-a36a-ca16a80619d7.png",
+                isAI: true,
+                explanation: "Это фото создано ИИ. Обратите внимание на неестественную текстуру шерсти собаки - она выглядит слишком идеальной и однородной. Фон также имеет характерный для ИИ размытый эффект без четких деталей."
+            },
+            {
+                image: "https://image.qwenlm.ai/public_source/079be1aa-ce40-4307-bebc-a29e38974c1e/1e8390e3e-bf5a-469d-8f08-476b85ecaa52.png",
+                isAI: true,
+                explanation: "Это портрет, сгенерированный ИИ. Признаки: слишком гладкая кожа без пор и текстуры, неестественная симметрия лица, волосы имеют характерный для ИИ 'пластиковый' вид без отдельных прядей."
+            },
+            {
+                image: "https://image.qwenlm.ai/public_source/079be1aa-ce40-4307-bebc-a29e38974c1e/1d67df181-02d0-4f75-9aee-c9f13de82e7b.png",
+                isAI: false,
+                explanation: "Это реальное фото! Спагетти выглядят естественно: соус имеет неравномерную текстуру, листья базилика реалистичны с видимыми прожилками, а освещение создает естественные тени."
+            },
+            {
+                image: "https://image.qwenlm.ai/public_source/079be1aa-ce40-4307-bebc-a29e38974c1e/1463c44b0-8166-429e-b7df-ca9863425fd1.png",
+                isAI: true,
+                explanation: "Это ИИ-генерация. Здания имеют невозможную архитектуру: окна расположены хаотично, перспектива искажена, а некоторые элементы зданий 'плавают' в воздухе без логичной поддержки."
+            },
+            {
+                image: "https://image.qwenlm.ai/public_source/079be1aa-ce40-4307-bebc-a29e38974c1e/13018e43a-f3c0-487a-a0cb-db35ddcfe661.png",
+                isAI: false,
+                explanation: "Это настоящее фото заката! Отражение в воде имеет естественные искажения от ряби, облака имеют реалистичную структуру, а освещение соответствует физическим законам."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let correctAnswers = 0;
+        let answered = false;
+
+        function startGame() {
+            document.querySelector('.welcome-screen').classList.remove('active');
+            document.querySelector('.question-screen').classList.add('active');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            const question = questions[currentQuestion];
+            document.getElementById('questionImage').src = question.image;
+            document.getElementById('questionNumber').textContent = `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+            document.getElementById('progressFill').style.width = `${(currentQuestion / questions.length) * 100}%`;
+            document.getElementById('feedback').classList.remove('show', 'correct', 'incorrect');
+            document.getElementById('nextBtn').style.display = 'none';
+
+            // Сброс стилей кнопок
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.style.pointerEvents = 'auto';
+                btn.style.opacity = '1';
+            });
+        }
+
+        function answerQuestion(userAnswer) {
+            if (answered) return;
+            answered = true;
+
+            const question = questions[currentQuestion];
+            const isCorrect = userAnswer === question.isAI;
+            const feedback = document.getElementById('feedback');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+
+            if (isCorrect) {
+                correctAnswers++;
+                feedback.classList.add('correct');
+                feedbackTitle.textContent = '✅ Правильно!';
+                feedbackText.textContent = question.isAI ?
+                    'Вы верно определили, что это фото создано ИИ.' :
+                    'Вы верно определили, что это реальное фото.';
+            } else {
+                feedback.classList.add('incorrect');
+                feedbackTitle.textContent = '❌ Неправильно!';
+                feedbackText.textContent = question.explanation;
+            }
+
+            feedback.classList.add('show');
+            document.getElementById('nextBtn').style.display = 'block';
+
+            // Отключаем кнопки
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.style.pointerEvents = 'none';
+                btn.style.opacity = '0.5';
+            });
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.querySelector('.question-screen').classList.remove('active');
+            document.querySelector('.result-screen').classList.add('active');
+
+            const percentage = Math.round((correctAnswers / questions.length) * 100);
+            const resultPercentage = document.getElementById('resultPercentage');
+            const resultMessage = document.getElementById('resultMessage');
+
+            resultPercentage.textContent = `${percentage}%`;
+            document.getElementById('correctCount').textContent = correctAnswers;
+
+            if (percentage >= 80) {
+                resultPercentage.classList.add('excellent');
+                resultMessage.textContent = 'Отлично! Вы настоящий эксперт в распознавании ИИ-генераций! 🏆';
+            } else if (percentage >= 60) {
+                resultPercentage.classList.add('good');
+                resultMessage.textContent = 'Хороший результат! Вы неплохо разбираетесь в современных технологиях. 👍';
+            } else {
+                resultPercentage.classList.add('poor');
+                resultMessage.textContent = 'Стоит потренироваться! ИИ становится все более совершенным, и отличить его творения становится сложнее. ';
+            }
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            correctAnswers = 0;
+            document.querySelector('.result-screen').classList.remove('active');
+            document.querySelector('.welcome-screen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
+
